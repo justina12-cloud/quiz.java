@@ -1,0 +1,113 @@
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class QuizApp extends JFrame implements ActionListener {
+
+    // GUI Components
+    JLabel questionLabel;
+    JRadioButton[] options = new JRadioButton[4];
+    ButtonGroup bg;
+    JButton nextButton;
+
+    // Quiz Data
+    String[] questions = {
+        "Which language is used for Android development?",
+        "Which company developed Java?",
+        "What is the extension of Java files?",
+        "Which keyword is used to create a class in Java?"
+    };
+
+    String[][] optionsData = {
+        {"Java", "Python", "Swift", "Kotlin"},
+        {"Microsoft", "Sun Microsystems", "Apple", "Google"},
+        {".jav", ".js", ".class", ".java"},
+        {"object", "new", "class", "void"}
+    };
+
+    int[] correctAnswers = {0, 1, 3, 2}; // Index of correct options
+
+    int currentQuestion = 0;
+    int score = 0;
+
+    public QuizApp() {
+        setTitle("Java Quiz");
+        setSize(500, 300);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        // Top Panel for question
+        questionLabel = new JLabel("Question");
+        questionLabel.setFont(new Font("Arial", Font.BOLD, 16));
+        add(questionLabel, BorderLayout.NORTH);
+
+        // Center Panel for options
+        JPanel optionsPanel = new JPanel();
+        optionsPanel.setLayout(new GridLayout(4, 1));
+
+        bg = new ButtonGroup();
+
+        for (int i = 0; i < 4; i++) {
+            options[i] = new JRadioButton();
+            options[i].setFont(new Font("Arial", Font.PLAIN, 14));
+            bg.add(options[i]);
+            optionsPanel.add(options[i]);
+        }
+
+        add(optionsPanel, BorderLayout.CENTER);
+
+        // Bottom Panel for Next button
+        nextButton = new JButton("Next");
+        nextButton.addActionListener(this);
+        add(nextButton, BorderLayout.SOUTH);
+
+        loadQuestion(currentQuestion);
+
+        setVisible(true);
+    }
+
+    private void loadQuestion(int index) {
+        bg.clearSelection();
+        questionLabel.setText("Q" + (index + 1) + ": " + questions[index]);
+        for (int i = 0; i < 4; i++) {
+            options[i].setText(optionsData[index][i]);
+        }
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        int selected = -1;
+
+        // Find selected option
+        for (int i = 0; i < 4; i++) {
+            if (options[i].isSelected()) {
+                selected = i;
+                break;
+            }
+        }
+
+        if (selected == -1) {
+            JOptionPane.showMessageDialog(this, "Please select an answer.");
+            return;
+        }
+
+        // Check answer
+        if (selected == correctAnswers[currentQuestion]) {
+            score++;
+        }
+
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+            loadQuestion(currentQuestion);
+        } else {
+            JOptionPane.showMessageDialog(this, "Quiz Over! Your score: " + score + "/" + questions.length);
+            System.exit(0);
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(QuizApp::new);
+    }
+}
